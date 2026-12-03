@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Excluir livro{% endblock %}
+
+{% block conteudo %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Excluir livro</h1>
+    <p class="texto-suave">Confira os dados antes de continuar.</p>
+  </div>
+</header>
+
+<section class="card">
+  <h2 class="card-titulo">{{ livro.titulo }}</h2>
+  <p class="texto-suave">
+    {{ livro.autor }}{% if livro.ano %}, {{ livro.ano }}{% endif %}
+    · {{ livro.exemplares }} {{ 'exemplar' if livro.exemplares == 1 else 'exemplares' }}
+  </p>
+
+  <div class="form">
+    {% if total_emprestimos > 0 %}
+      <div class="flash flash-erro" role="alert">
+        Este livro não pode ser excluído: ele aparece em {{ total_emprestimos }}
+        {{ 'empréstimo registrado' if total_emprestimos == 1 else 'empréstimos registrados' }}
+        (ativos ou já devolvidos), e o histórico depende dele.
+      </div>
+      <div class="form-acoes">
+        <a class="btn btn-secundario" href="{{ url_for('livros') }}">Voltar ao acervo</a>
+      </div>
+    {% else %}
+      <p>Tem certeza de que deseja excluir este livro? Esta ação não pode ser desfeita.</p>
+      <form class="form-acoes" method="post">
+        <button class="btn btn-perigo" type="submit">Excluir livro</button>
+        <a class="btn btn-secundario" href="{{ url_for('livros') }}">Cancelar</a>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

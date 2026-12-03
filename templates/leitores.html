@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block titulo %}Leitores{% endblock %}
+
+{% block conteudo %}
+{% set total = leitores|length %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Leitores</h1>
+    <p class="texto-suave">
+      {% if busca %}
+        {{ total }} {{ 'resultado' if total == 1 else 'resultados' }} para “{{ busca }}”
+      {% else %}
+        {{ total }} {{ 'leitor cadastrado' if total == 1 else 'leitores cadastrados' }}
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-principal" href="{{ url_for('leitor_novo') }}">Novo leitor</a>
+</header>
+
+<form class="busca" method="get" action="{{ url_for('leitores') }}" role="search">
+  <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome"
+         aria-label="Buscar leitor por nome">
+  <button class="btn btn-principal" type="submit">Buscar</button>
+  {% if busca %}
+    <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Limpar</a>
+  {% endif %}
+</form>
+
+{% if leitores %}
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Telefone</th>
+          <th scope="col" class="acoes">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leitor in leitores %}
+          <tr>
+            <td>{{ leitor.nome }}</td>
+            <td>{{ leitor.email }}</td>
+            <td>{{ leitor.telefone if leitor.telefone else '—' }}</td>
+            <td class="acoes">
+              <a class="btn btn-secundario btn-pequeno" href="{{ url_for('leitor_editar', leitor_id=leitor.id) }}"
+                 aria-label="Editar {{ leitor.nome }}">Editar</a>
+              <a class="btn btn-secundario btn-pequeno" href="{{ url_for('leitor_excluir', leitor_id=leitor.id) }}"
+                 aria-label="Excluir {{ leitor.nome }}">Excluir</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% elif busca %}
+  <div class="vazio">
+    <p class="vazio-titulo">Nenhum leitor encontrado</p>
+    <p class="vazio-texto">Nenhum nome corresponde a “{{ busca }}”. Tente outra parte do nome.</p>
+  </div>
+{% else %}
+  <div class="vazio">
+    <p class="vazio-titulo">Nenhum leitor cadastrado</p>
+    <p class="vazio-texto">Cadastre o primeiro leitor para poder registrar empréstimos.</p>
+  </div>
+{% endif %}
+{% endblock %}

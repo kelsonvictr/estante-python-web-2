@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% set editando = modo == 'editar' %}
+
+{% block titulo %}{{ 'Editar leitor' if editando else 'Novo leitor' }}{% endblock %}
+
+{% block conteudo %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>{{ 'Editar leitor' if editando else 'Novo leitor' }}</h1>
+    <p class="texto-suave">O e-mail identifica o leitor e não pode se repetir.</p>
+  </div>
+</header>
+
+{# novalidate: quem valida é o servidor, com as mensagens do próprio sistema #}
+<section class="card">
+  <form class="form" method="post" novalidate>
+    <div class="campo {{ 'campo-invalido' if erros.nome }}">
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" type="text" value="{{ valores.nome }}" autofocus
+             {% if erros.nome %}aria-invalid="true" aria-describedby="erro-nome"{% endif %}>
+      {% if erros.nome %}<p class="campo-erro" id="erro-nome">{{ erros.nome }}</p>{% endif %}
+    </div>
+
+    <div class="form-grade">
+      <div class="campo {{ 'campo-invalido' if erros.email }}">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="{{ valores.email }}"
+               {% if erros.email %}aria-invalid="true" aria-describedby="erro-email"{% endif %}>
+        {% if erros.email %}<p class="campo-erro" id="erro-email">{{ erros.email }}</p>{% endif %}
+      </div>
+
+      <div class="campo {{ 'campo-invalido' if erros.telefone }}">
+        <label for="telefone">Telefone <span class="texto-suave">(opcional)</span></label>
+        <input id="telefone" name="telefone" type="tel" value="{{ valores.telefone }}"
+               {% if erros.telefone %}aria-invalid="true" aria-describedby="erro-telefone"{% endif %}>
+        {% if erros.telefone %}<p class="campo-erro" id="erro-telefone">{{ erros.telefone }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-acoes">
+      <button class="btn btn-principal" type="submit">{{ 'Salvar alterações' if editando else 'Cadastrar leitor' }}</button>
+      <a class="btn btn-secundario" href="{{ url_for('leitores') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

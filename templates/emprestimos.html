@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block titulo %}Empréstimos{% endblock %}
+
+{% block conteudo %}
+{% set total = emprestimos|length %}
+{% set rotulos = {'todos': 'Todos', 'ativos': 'Ativos', 'atrasados': 'Atrasados', 'devolvidos': 'Devolvidos'} %}
+{% set vazios = {
+  'todos': 'Nenhum empréstimo registrado',
+  'ativos': 'Nenhum empréstimo ativo',
+  'atrasados': 'Nenhum empréstimo atrasado',
+  'devolvidos': 'Nenhum empréstimo devolvido'
+} %}
+{% set badges = {
+  'no_prazo': ('badge-azul', 'No prazo'),
+  'atrasado': ('badge-vermelho', 'Atrasado'),
+  'devolvido': ('badge-cinza', 'Devolvido')
+} %}
+
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Empréstimos</h1>
+    <p class="texto-suave">
+      {{ total }} {{ 'empréstimo' if total == 1 else 'empréstimos' }}{% if filtro != 'todos' %} · {{ rotulos[filtro] }}{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-principal" href="{{ url_for('emprestimo_novo') }}">Novo empréstimo</a>
+</header>
+
+<nav class="filtros" aria-label="Filtrar empréstimos">
+  {% for chave, rotulo in rotulos.items() %}
+    <a class="filtro" href="{{ url_for('emprestimos') if chave == 'todos' else url_for('emprestimos', status=chave) }}"
+       {% if chave == filtro %}aria-current="page"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+</nav>
+
+{% if emprestimos %}
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col">Livro</th>
+          <th scope="col">Leitor</th>
+          <th scope="col">Empréstimo</th>
+          <th scope="col">Previsto para</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="acoes">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in emprestimos %}
+          {% set badge = badges[emp.status] %}
+          <tr>
+            <td>{{ emp.livro }}</td>
+            <td>{{ emp.leitor }}</td>
+            <td>{{ emp.data_emprestimo|data_br }}</td>
+            <td>{{ emp.data_prevista|data_br }}</td>
+            <td>
+              <span class="badge {{ badge[0] }}"
+                    {% if emp.data_devolucao %}title="Devolvido em {{ emp.data_devolucao|data_br }}"{% endif %}>{{ badge[1] }}</span>
+            </td>
+            <td class="acoes">
+              {% if emp.status != 'devolvido' %}
+                <form method="post" action="{{ url_for('emprestimo_devolver', emprestimo_id=emp.id) }}">
+                  <input type="hidden" name="status" value="{{ filtro }}">
+                  <button class="btn btn-secundario btn-pequeno" type="submit"
+                          aria-label="Devolver {{ emp.livro }}, de {{ emp.leitor }}">Devolver</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="vazio">
+    <p class="vazio-titulo">{{ vazios[filtro] }}</p>
+    <p class="vazio-texto">Quando houver empréstimos nesta situação, eles aparecem aqui.</p>
+  </div>
+{% endif %}
+{% endblock %}

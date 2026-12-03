@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block titulo %}{% endblock %} · Estante</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="layout">
+    <aside class="menu-lateral">
+      <a class="marca" href="{{ url_for('painel') }}" aria-label="Estante, ir para o painel">
+        <span class="marca-logo" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="marca-nome">Estante</span>
+      </a>
+
+      <nav class="menu" aria-label="Navegação principal">
+        <ul>
+          <li>
+            <a class="menu-link" href="{{ url_for('painel') }}"
+               {% if request.endpoint == 'painel' %}aria-current="page"{% endif %}>Painel</a>
+          </li>
+          <li>
+            <a class="menu-link" href="{{ url_for('livros') }}"
+               {% if request.endpoint in ('livros', 'livro_novo', 'livro_editar', 'livro_excluir') %}aria-current="page"{% endif %}>Acervo</a>
+          </li>
+          <li>
+            <a class="menu-link" href="{{ url_for('leitores') }}"
+               {% if request.endpoint in ('leitores', 'leitor_novo', 'leitor_editar', 'leitor_excluir') %}aria-current="page"{% endif %}>Leitores</a>
+          </li>
+          <li>
+            <a class="menu-link" href="{{ url_for('emprestimos') }}"
+               {% if request.endpoint in ('emprestimos', 'emprestimo_novo') %}aria-current="page"{% endif %}>Empréstimos</a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="conteudo" id="conteudo">
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+          <div class="mensagens">
+            {% for categoria, texto in mensagens %}
+              {% set tipo = 'erro' if categoria == 'erro' else 'sucesso' %}
+              <div class="flash flash-{{ tipo }}" role="{{ 'alert' if tipo == 'erro' else 'status' }}">{{ texto }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block conteudo %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

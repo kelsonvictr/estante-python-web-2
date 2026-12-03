@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% set editando = modo == 'editar' %}
+
+{% block titulo %}{{ 'Editar livro' if editando else 'Novo livro' }}{% endblock %}
+
+{% block conteudo %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>{{ 'Editar livro' if editando else 'Novo livro' }}</h1>
+    <p class="texto-suave">
+      {% if editando %}
+        Mudar o total de exemplares muda a disponibilidade na mesma proporção.
+      {% else %}
+        Todos os exemplares começam disponíveis.
+      {% endif %}
+    </p>
+  </div>
+</header>
+
+{# novalidate: quem valida é o servidor, com as mensagens do próprio sistema #}
+<section class="card">
+  <form class="form" method="post" novalidate>
+    <div class="campo {{ 'campo-invalido' if erros.titulo }}">
+      <label for="titulo">Título</label>
+      <input id="titulo" name="titulo" type="text" value="{{ valores.titulo }}" autofocus
+             {% if erros.titulo %}aria-invalid="true" aria-describedby="erro-titulo"{% endif %}>
+      {% if erros.titulo %}<p class="campo-erro" id="erro-titulo">{{ erros.titulo }}</p>{% endif %}
+    </div>
+
+    <div class="campo {{ 'campo-invalido' if erros.autor }}">
+      <label for="autor">Autor</label>
+      <input id="autor" name="autor" type="text" value="{{ valores.autor }}"
+             {% if erros.autor %}aria-invalid="true" aria-describedby="erro-autor"{% endif %}>
+      {% if erros.autor %}<p class="campo-erro" id="erro-autor">{{ erros.autor }}</p>{% endif %}
+    </div>
+
+    <div class="form-grade">
+      <div class="campo {{ 'campo-invalido' if erros.ano }}">
+        <label for="ano">Ano <span class="texto-suave">(opcional)</span></label>
+        <input id="ano" name="ano" type="text" inputmode="numeric" value="{{ valores.ano }}"
+               {% if erros.ano %}aria-invalid="true" aria-describedby="erro-ano"{% endif %}>
+        {% if erros.ano %}<p class="campo-erro" id="erro-ano">{{ erros.ano }}</p>{% endif %}
+      </div>
+
+      <div class="campo {{ 'campo-invalido' if erros.exemplares }}">
+        <label for="exemplares">Exemplares</label>
+        <input id="exemplares" name="exemplares" type="text" inputmode="numeric" value="{{ valores.exemplares }}"
+               {% if erros.exemplares %}aria-invalid="true" aria-describedby="erro-exemplares"{% endif %}>
+        {% if erros.exemplares %}
+          <p class="campo-erro" id="erro-exemplares">{{ erros.exemplares }}</p>
+        {% elif editando %}
+          <p class="campo-ajuda">Emprestados agora: {{ emprestados }}. O total não pode ficar abaixo disso.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-acoes">
+      <button class="btn btn-principal" type="submit">{{ 'Salvar alterações' if editando else 'Cadastrar livro' }}</button>
+      <a class="btn btn-secundario" href="{{ url_for('livros') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

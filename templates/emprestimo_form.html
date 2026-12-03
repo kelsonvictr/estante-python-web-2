@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block titulo %}Novo empréstimo{% endblock %}
+
+{% block conteudo %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Novo empréstimo</h1>
+    <p class="texto-suave">Escolha o livro e o leitor. As datas são definidas automaticamente.</p>
+  </div>
+</header>
+
+{% if not livros or not leitores %}
+  {% if erros %}
+    <div class="mensagens">
+      <div class="flash flash-erro" role="alert">{{ erros.values()|join(' ') }}</div>
+    </div>
+  {% endif %}
+  <div class="vazio">
+    {% if not livros %}
+      <p class="vazio-titulo">Nenhum livro com exemplar disponível</p>
+      <p class="vazio-texto">Todos os exemplares estão emprestados no momento. <a href="{{ url_for('emprestimos') }}">Ver empréstimos</a></p>
+    {% else %}
+      <p class="vazio-titulo">Nenhum leitor cadastrado</p>
+      <p class="vazio-texto">Cadastre um leitor para poder registrar empréstimos. <a href="{{ url_for('leitor_novo') }}">Novo leitor</a></p>
+    {% endif %}
+  </div>
+{% else %}
+  {# novalidate: quem valida é o servidor, com as mensagens do próprio sistema #}
+  <section class="card">
+    <form class="form" method="post" novalidate>
+      <div class="campo {{ 'campo-invalido' if erros.livro_id }}">
+        <label for="livro_id">Livro</label>
+        <select id="livro_id" name="livro_id"
+                {% if erros.livro_id %}aria-invalid="true" aria-describedby="erro-livro"{% endif %}>
+          <option value="">Selecione um livro</option>
+          {% for livro in livros %}
+            <option value="{{ livro.id }}" {% if valores.livro_id == livro.id|string %}selected{% endif %}>
+              {{ livro.titulo }} — {{ livro.autor }} ({{ livro.disponiveis }} {{ 'disponível' if livro.disponiveis == 1 else 'disponíveis' }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if erros.livro_id %}<p class="campo-erro" id="erro-livro">{{ erros.livro_id }}</p>{% endif %}
+      </div>
+
+      <div class="campo {{ 'campo-invalido' if erros.leitor_id }}">
+        <label for="leitor_id">Leitor</label>
+        <select id="leitor_id" name="leitor_id"
+                {% if erros.leitor_id %}aria-invalid="true" aria-describedby="erro-leitor"{% endif %}>
+          <option value="">Selecione um leitor</option>
+          {% for leitor in leitores %}
+            <option value="{{ leitor.id }}" {% if valores.leitor_id == leitor.id|string %}selected{% endif %}>
+              {{ leitor.nome }} — {{ leitor.email }}
+            </option>
+          {% endfor %}
+        </select>
+        {% if erros.leitor_id %}<p class="campo-erro" id="erro-leitor">{{ erros.leitor_id }}</p>{% endif %}
+      </div>
+
+      <div class="campo">
+        <span class="campo-rotulo">Data de devolução</span>
+        <div><span class="badge badge-azul">{{ data_prevista|data_br }}</span></div>
+        <p class="campo-ajuda">Calculada pelo sistema: {{ prazo_dias }} dias a partir de hoje.</p>
+      </div>
+
+      <div class="form-acoes">
+        <button class="btn btn-principal" type="submit">Registrar empréstimo</button>
+        <a class="btn btn-secundario" href="{{ url_for('emprestimos') }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acervo{% endblock %}
+
+{% block conteudo %}
+{% set total = livros|length %}
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Acervo</h1>
+    <p class="texto-suave">
+      {% if busca %}
+        {{ total }} {{ 'resultado' if total == 1 else 'resultados' }} para “{{ busca }}”
+      {% else %}
+        {{ total }} {{ 'livro' if total == 1 else 'livros' }} no acervo
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-principal" href="{{ url_for('livro_novo') }}">Novo livro</a>
+</header>
+
+<form class="busca" method="get" action="{{ url_for('livros') }}" role="search">
+  <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por título ou autor"
+         aria-label="Buscar por título ou autor">
+  <button class="btn btn-principal" type="submit">Buscar</button>
+  {% if busca %}
+    <a class="btn btn-secundario" href="{{ url_for('livros') }}">Limpar</a>
+  {% endif %}
+</form>
+
+{% if livros %}
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col">Título</th>
+          <th scope="col">Autor</th>
+          <th scope="col" class="numero">Ano</th>
+          <th scope="col">Disponibilidade</th>
+          <th scope="col" class="acoes">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for livro in livros %}
+          <tr>
+            <td>{{ livro.titulo }}</td>
+            <td>{{ livro.autor }}</td>
+            <td class="numero">{{ livro.ano if livro.ano else '—' }}</td>
+            <td>
+              <span class="badge {{ 'badge-verde' if livro.disponiveis > 0 else 'badge-vermelho' }}"
+                    title="{{ livro.disponiveis }} de {{ livro.exemplares }} exemplares disponíveis">
+                {{ livro.disponiveis }} de {{ livro.exemplares }}
+              </span>
+            </td>
+            <td class="acoes">
+              <a class="btn btn-secundario btn-pequeno" href="{{ url_for('livro_editar', livro_id=livro.id) }}"
+                 aria-label="Editar {{ livro.titulo }}">Editar</a>
+              <a class="btn btn-secundario btn-pequeno" href="{{ url_for('livro_excluir', livro_id=livro.id) }}"
+                 aria-label="Excluir {{ livro.titulo }}">Excluir</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% elif busca %}
+  <div class="vazio">
+    <p class="vazio-titulo">Nenhum livro encontrado</p>
+    <p class="vazio-texto">Nada no acervo corresponde a “{{ busca }}”. Tente outro título ou autor.</p>
+  </div>
+{% else %}
+  <div class="vazio">
+    <p class="vazio-titulo">O acervo está vazio</p>
+    <p class="vazio-texto">Nenhum livro foi cadastrado ainda.</p>
+  </div>
+{% endif %}
+{% endblock %}

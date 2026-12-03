@@ -1,0 +1,454 @@
+/* ==========================================================================
+   Estante — design system
+   Regra: nenhuma cor fora do :root. Telas novas usam só as classes daqui.
+   Índice: 1 Tokens · 2 Base · 3 Layout e menu · 4 Página · 5 Card · 6 Card de número
+           7 Tabela · 8 Formulário · 9 Botões · 10 Badges · 11 Busca e filtros · 12 Estado vazio
+           13 Mensagens flash · 14 Utilidades · 15 Telas estreitas · 16 Movimento reduzido
+   ========================================================================== */
+
+/* 1. Tokens ------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  /* Paleta (modo claro) */
+  --cor-fundo: #F6F7FB;
+  --cor-superficie: #FFFFFF;
+  --cor-texto: #0F172A;
+  --cor-texto-suave: #64748B;
+  --cor-borda: #E2E8F0;
+  --cor-borda-forte: #CBD5E1;
+  --cor-cabecalho-tabela: #F8FAFC;
+  --cor-hover-linha: #EEF3F9;
+
+  --cor-azul: #3776AB;            /* ação principal */
+  --cor-azul-hover: #2D6290;
+  --cor-azul-texto: #2D6290;      /* links e item ativo (contraste em texto) */
+  --cor-azul-suave: #E3EDF7;
+  --cor-amarelo: #FFD43B;         /* destaque */
+  --cor-verde: #16A34A;
+  --cor-verde-texto: #166534;
+  --cor-verde-suave: #DCFCE7;
+  --cor-vermelho: #DC2626;
+  --cor-vermelho-hover: #B91C1C;
+  --cor-vermelho-texto: #991B1B;
+  --cor-vermelho-suave: #FEE2E2;
+  --cor-cinza-texto: #334155;
+  --cor-cinza-suave: #E2E8F0;
+
+  --cor-sobre-acao: #FFFFFF;      /* texto sobre botões coloridos */
+  --cor-foco: #3776AB;
+  --cor-foco-anel: #C9DCEE;
+
+  /* Forma, sombra e espaço */
+  --raio: 12px;
+  --raio-pilula: 999px;
+  --sombra-sm: 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 6px rgb(15 23 42 / 0.05);
+  --sombra-md: 0 4px 12px rgb(15 23 42 / 0.08), 0 12px 32px rgb(15 23 42 / 0.06);
+
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  --largura-menu: 15rem;
+  --largura-conteudo: 72rem;
+  --duracao: 150ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #0B1220;
+    --cor-superficie: #131C2E;
+    --cor-texto: #E6EAF2;
+    --cor-texto-suave: #94A3B8;
+    --cor-borda: #25324A;
+    --cor-borda-forte: #35466A;
+    --cor-cabecalho-tabela: #0F1829;
+    --cor-hover-linha: #1B2842;
+
+    --cor-azul-hover: #4585BC;
+    --cor-azul-texto: #8DBDE8;
+    --cor-azul-suave: #16304A;
+    --cor-verde: #22C55E;
+    --cor-verde-texto: #86EFAC;
+    --cor-verde-suave: #11301F;
+    --cor-vermelho-hover: #EF4444;
+    --cor-vermelho-texto: #FCA5A5;
+    --cor-vermelho-suave: #3A1719;
+    --cor-cinza-texto: #CBD5E1;
+    --cor-cinza-suave: #25324A;
+
+    --cor-foco: #8DBDE8;
+    --cor-foco-anel: #1F3F5E;
+
+    --sombra-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.25);
+    --sombra-md: 0 4px 12px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* 2. Base --------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+}
+
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+h2 { font-size: 1.25rem; }
+
+a { color: var(--cor-azul-texto); }
+
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.pular-conteudo {
+  position: absolute;
+  left: var(--esp-4);
+  top: var(--esp-4);
+  z-index: 100;
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--raio);
+  background: var(--cor-azul);
+  color: var(--cor-sobre-acao);
+  font-weight: 600;
+  transform: translateY(-300%);
+}
+.pular-conteudo:focus { transform: translateY(0); }
+
+/* 3. Layout e menu lateral ---------------------------------------------- */
+.layout {
+  display: grid;
+  grid-template-columns: var(--largura-menu) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.menu-lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  padding: var(--esp-5) var(--esp-4);
+  background: var(--cor-superficie);
+  border-right: 1px solid var(--cor-borda);
+}
+
+.marca {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  padding: 0 var(--esp-3);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+.marca-nome { font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+
+/* Logo: três livros em pé sobre uma prateleira */
+.marca-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 1.5rem;
+  padding-bottom: 2px;
+  border-bottom: 3px solid var(--cor-texto);
+}
+.marca-logo span { display: block; width: 0.4rem; border-radius: 2px 2px 0 0; }
+.marca-logo span:nth-child(1) { height: 75%; background: var(--cor-azul); }
+.marca-logo span:nth-child(2) { height: 100%; background: var(--cor-amarelo); }
+.marca-logo span:nth-child(3) { height: 60%; background: var(--cor-texto-suave); }
+
+.menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-link {
+  position: relative;
+  display: block;
+  padding: var(--esp-3) var(--esp-3);
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duracao), color var(--duracao);
+}
+a.menu-link:hover { background: var(--cor-hover-linha); color: var(--cor-texto); }
+.menu-link[aria-current="page"] { background: var(--cor-azul-suave); color: var(--cor-azul-texto); }
+.menu-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--cor-amarelo);
+}
+.menu-link-em-breve { opacity: 0.55; cursor: not-allowed; }
+
+.conteudo {
+  width: 100%;
+  max-width: var(--largura-conteudo);
+  padding: var(--esp-6) var(--esp-6) var(--esp-7);
+}
+
+/* 4. Cabeçalho de página ------------------------------------------------ */
+.pagina-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-6);
+}
+
+/* 5. Card --------------------------------------------------------------- */
+.card {
+  padding: var(--esp-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-sm);
+}
+.card-titulo { margin: 0 0 var(--esp-4); font-size: 1.0625rem; }
+
+/* 6. Card de número ----------------------------------------------------- */
+.grade-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-6);
+}
+
+.card-numero {
+  padding: var(--esp-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-sm);
+}
+.card-numero::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 4px;
+  margin-bottom: var(--esp-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-amarelo);
+}
+.card-numero-rotulo { margin: 0; color: var(--cor-texto-suave); font-size: 0.875rem; font-weight: 600; }
+.card-numero-valor {
+  margin: var(--esp-1) 0 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.card-numero-alerta::before { background: var(--cor-vermelho); }
+.card-numero-alerta .card-numero-valor { color: var(--cor-vermelho-texto); }
+
+/* 7. Tabela ------------------------------------------------------------- */
+.tabela-wrap {
+  overflow-x: auto;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-sm);
+}
+.tabela { width: 100%; border-collapse: collapse; }
+.tabela th,
+.tabela td { padding: var(--esp-3) var(--esp-4); text-align: left; vertical-align: middle; }
+.tabela th {
+  background: var(--cor-cabecalho-tabela);
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tabela tbody tr + tr td { border-top: 1px solid var(--cor-borda); }
+.tabela tbody tr { transition: background-color var(--duracao); }
+.tabela tbody tr:hover { background: var(--cor-hover-linha); }
+.tabela .numero { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela .acoes { text-align: right; white-space: nowrap; }
+
+/* 8. Formulário --------------------------------------------------------- */
+.form { display: grid; gap: var(--esp-4); max-width: 40rem; }
+.form-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--esp-4); }
+.form-acoes { display: flex; flex-wrap: wrap; gap: var(--esp-3); margin-top: var(--esp-2); }
+
+.campo { display: grid; gap: var(--esp-2); }
+.campo label,
+.campo-rotulo { font-size: 0.875rem; font-weight: 600; }  /* .campo-rotulo: título de um valor que não é campo */
+.campo input,
+.campo select,
+.campo textarea,
+.busca input {
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  transition: border-color var(--duracao), box-shadow var(--duracao);
+}
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.busca input:focus {
+  outline: none;
+  border-color: var(--cor-foco);
+  box-shadow: 0 0 0 4px var(--cor-foco-anel);
+}
+.campo-ajuda { margin: 0; color: var(--cor-texto-suave); font-size: 0.8125rem; }
+.campo-erro { margin: 0; color: var(--cor-vermelho-texto); font-size: 0.8125rem; font-weight: 600; }
+.campo-invalido input,
+.campo-invalido select,
+.campo-invalido textarea { border-color: var(--cor-vermelho); }
+
+/* 9. Botões ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-5);
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duracao), border-color var(--duracao), transform var(--duracao);
+}
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn-pequeno { padding: var(--esp-2) var(--esp-3); font-size: 0.8125rem; }
+
+.btn-principal { background: var(--cor-azul); color: var(--cor-sobre-acao); box-shadow: var(--sombra-sm); }
+.btn-principal:hover { background: var(--cor-azul-hover); }
+
+.btn-secundario { background: var(--cor-superficie); border-color: var(--cor-borda-forte); color: var(--cor-texto); }
+.btn-secundario:hover { background: var(--cor-hover-linha); }
+
+.btn-perigo { background: var(--cor-vermelho); color: var(--cor-sobre-acao); }
+.btn-perigo:hover { background: var(--cor-vermelho-hover); }
+
+/* 10. Badges ------------------------------------------------------------ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem var(--esp-3);
+  border-radius: var(--raio-pilula);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge-verde { background: var(--cor-verde-suave); color: var(--cor-verde-texto); }
+.badge-azul { background: var(--cor-azul-suave); color: var(--cor-azul-texto); }
+.badge-vermelho { background: var(--cor-vermelho-suave); color: var(--cor-vermelho-texto); }
+.badge-cinza { background: var(--cor-cinza-suave); color: var(--cor-cinza-texto); }
+
+/* 11. Campo de busca ---------------------------------------------------- */
+.busca { display: flex; gap: var(--esp-2); max-width: 30rem; margin-bottom: var(--esp-5); }
+.busca input { flex: 1; }
+
+/* Filtros: links que trocam a lista; o atual leva aria-current="page" */
+.filtros { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: var(--esp-5); }
+.filtro {
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duracao), color var(--duracao), border-color var(--duracao);
+}
+.filtro:hover { background: var(--cor-hover-linha); color: var(--cor-texto); }
+.filtro[aria-current="page"] { background: var(--cor-azul); border-color: var(--cor-azul); color: var(--cor-sobre-acao); }
+
+/* 12. Estado vazio ------------------------------------------------------ */
+.vazio {
+  padding: var(--esp-7) var(--esp-5);
+  border: 2px dashed var(--cor-borda-forte);
+  border-radius: var(--raio);
+  text-align: center;
+}
+.vazio-titulo { margin: 0 0 var(--esp-1); font-size: 1.0625rem; font-weight: 700; }
+.vazio-texto { margin: 0 auto; max-width: 28rem; color: var(--cor-texto-suave); }
+
+/* 13. Mensagens flash --------------------------------------------------- */
+.mensagens { display: grid; gap: var(--esp-3); margin-bottom: var(--esp-5); }
+.flash {
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: var(--raio);
+  font-weight: 500;
+}
+.flash-sucesso { background: var(--cor-verde-suave); border-color: var(--cor-verde); color: var(--cor-verde-texto); }
+.flash-erro { background: var(--cor-vermelho-suave); border-color: var(--cor-vermelho); color: var(--cor-vermelho-texto); }
+
+/* 14. Utilidades -------------------------------------------------------- */
+.texto-suave { margin: var(--esp-1) 0 0; color: var(--cor-texto-suave); }
+.secao { margin-bottom: var(--esp-6); }  /* bloco de página com título (h2.card-titulo) e conteúdo */
+
+/* 15. Telas estreitas: o menu lateral vira barra no topo ---------------- */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+
+  .menu-lateral {
+    z-index: 10;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  .marca { padding: 0; }
+  .menu { min-width: 0; flex: 1; overflow-x: auto; }
+  .menu ul { flex-direction: row; }
+  .menu-link { padding: var(--esp-2) var(--esp-3); white-space: nowrap; }
+  .menu-link[aria-current="page"]::before {
+    left: var(--esp-3);
+    right: var(--esp-3);
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .conteudo { padding: var(--esp-5) var(--esp-4) var(--esp-6); }
+}
+
+/* 16. Movimento reduzido ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

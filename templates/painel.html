@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel{% endblock %}
+
+{% block conteudo %}
+{% set badges = {
+  'no_prazo': ('badge-azul', 'No prazo'),
+  'atrasado': ('badge-vermelho', 'Atrasado'),
+  'devolvido': ('badge-cinza', 'Devolvido')
+} %}
+
+<header class="pagina-cabecalho">
+  <div>
+    <h1>Painel</h1>
+    <p class="texto-suave">Visão geral do acervo e dos empréstimos.</p>
+  </div>
+  <a class="btn btn-principal" href="{{ url_for('emprestimo_novo') }}">Novo empréstimo</a>
+</header>
+
+<section class="grade-numeros" aria-label="Resumo">
+  <article class="card-numero">
+    <p class="card-numero-rotulo">Títulos no acervo</p>
+    <p class="card-numero-valor">{{ resumo.titulos }}</p>
+  </article>
+  <article class="card-numero">
+    <p class="card-numero-rotulo">Exemplares disponíveis</p>
+    <p class="card-numero-valor">{{ resumo.disponiveis }}</p>
+  </article>
+  <article class="card-numero">
+    <p class="card-numero-rotulo">Empréstimos ativos</p>
+    <p class="card-numero-valor">{{ resumo.ativos }}</p>
+  </article>
+  <article class="card-numero{% if resumo.atrasados > 0 %} card-numero-alerta{% endif %}">
+    <p class="card-numero-rotulo">Atrasados</p>
+    <p class="card-numero-valor">{{ resumo.atrasados }}</p>
+  </article>
+</section>
+
+<section class="secao" aria-labelledby="titulo-atrasados">
+  <h2 class="card-titulo" id="titulo-atrasados">Empréstimos atrasados</h2>
+  {% if atrasados %}
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Leitor</th>
+            <th scope="col">Livro</th>
+            <th scope="col">Atraso</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in atrasados %}
+            <tr>
+              <td>{{ item.leitor }}</td>
+              <td>{{ item.livro }}</td>
+              <td><span class="badge badge-vermelho">{{ item.dias }} {{ 'dia' if item.dias == 1 else 'dias' }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="vazio">
+      <p class="vazio-titulo">Nenhum empréstimo atrasado</p>
+      <p class="vazio-texto">Tudo em dia: nenhum empréstimo passou da data prevista.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="secao" aria-labelledby="titulo-recentes">
+  <h2 class="card-titulo" id="titulo-recentes">Empréstimos mais recentes</h2>
+  {% if recentes %}
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Livro</th>
+            <th scope="col">Leitor</th>
+            <th scope="col">Empréstimo</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for emp in recentes %}
+            {% set badge = badges[emp.status] %}
+            <tr>
+              <td>{{ emp.livro }}</td>
+              <td>{{ emp.leitor }}</td>
+              <td>{{ emp.data_emprestimo|data_br }}</td>
+              <td>
+                <span class="badge {{ badge[0] }}"
+                      {% if emp.data_devolucao %}title="Devolvido em {{ emp.data_devolucao|data_br }}"{% endif %}>{{ badge[1] }}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="vazio">
+      <p class="vazio-titulo">Nenhum empréstimo registrado ainda</p>
+      <p class="vazio-texto">Os cinco empréstimos mais recentes aparecem aqui.
+        <a href="{{ url_for('emprestimo_novo') }}">Registrar um empréstimo</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
